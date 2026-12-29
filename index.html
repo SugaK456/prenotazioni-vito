@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Prenota mezz'ora con Vito</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Scegli mezz'ora libera il 4 o il 5 gennaio 2027.">
+<meta property="og:title" content="Prenota mezz'ora con Vito">
+<meta property="og:description" content="Scegli mezz'ora libera il 4 o il 5 gennaio 2027.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1024);--ink:light-dark(#14162b,#f1f2ff);--soft:light-dark(#5a5e7a,#a9aed0);
+--blu:#2b45c4;--libero:light-dark(#dfe5ff,#26326f);--mezzo:light-dark(#ffe1d6,#5b2c22);--pieno:light-dark(#eeeef2,#1b1d33);--mio:#ff7452;--err:light-dark(#b3261e,#ffb4ab)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif}
+h1,h2,p{margin:0}
+header{background:var(--blu);color:#fff;padding:32px max(16px,calc(50vw - 440px)) 28px}
+h1{font-size:clamp(32px,7vw,50px);line-height:1.05;font-weight:700;text-wrap:balance}
+header p{margin-top:10px;max-width:56ch}
+main{padding:20px max(16px,calc(50vw - 440px)) 48px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 16px}
+:focus-visible{outline:3px solid var(--mio);outline-offset:2px}
+.pri{background:var(--blu);color:#fff;font-weight:600}
+.sec{background:var(--pieno)}
+.nota{color:var(--soft);font-size:15px}
+.err{color:var(--err);font-weight:600}
+[hidden]{display:none!important}
+#mia{background:var(--mio);color:#14162b;border-radius:14px;padding:14px 16px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+#mia b{display:block;font-size:19px;line-height:1.3}
+#mia button{background:#14162b;color:#fff}
+#cal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px clamp(8px,2vw,20px)}
+.g{padding:4px 2px 6px}.g h2{font-size:clamp(20px,5vw,28px);line-height:1.15}.g span{color:var(--soft)}
+.s{min-height:62px;padding:8px 12px;text-align:left;border-radius:12px;background:var(--libero);display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;justify-content:space-between;width:100%}
+.s b{font-size:19px;font-variant-numeric:tabular-nums}
+.s span{font-size:14px}
+.s.uno{background:var(--mezzo)}
+.s:disabled{cursor:default;background:var(--pieno);color:var(--soft)}
+.s.no b{text-decoration:line-through}
+.s.mio{background:var(--mio);color:#14162b}
+@media(hover:hover){.s:not(:disabled):hover{box-shadow:inset 0 0 0 2px var(--blu)}}
+.pausa{grid-column:1/-1;text-align:center;color:var(--soft);font-size:15px;padding:10px 0;border-block:1px solid var(--pieno);margin-block:6px}
+#stato{margin-bottom:14px}#stato:empty{display:none}
+main>.nota{margin-top:20px}
+dialog{border:0;border-radius:18px;padding:22px;width:min(420px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0b0d1fb0}
+dialog h2{font-size:24px;line-height:1.2;margin-bottom:14px}
+label{font-weight:600}
+input{width:100%;min-height:48px;margin:6px 0 8px;padding:8px 12px;border-radius:10px;border:2px solid var(--soft);background:var(--bg)}
+.az{display:flex;gap:10px;margin-top:16px}.az button{flex:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Prenota mezz'ora con Vito</h1>
+  <p>Tocca un orario libero e scrivi il tuo nome. In ogni mezz'ora c'è posto per due persone.</p>
+</header>
+<main>
+  <p id="stato" role="status">Carico gli orari…</p>
+  <section id="mia" hidden>
+    <div>La tua prenotazione <b id="miaTesto"></b></div>
+    <button id="disdici">Disdici</button>
+  </section>
+  <div id="cal"></div>
+  <p class="nota">Una prenotazione a testa. Per cambiare orario, disdici e scegline un altro da questo stesso telefono o computer. Il tuo nome lo vede solo Vito.</p>
+</main>
+
+<dialog id="dPren" aria-labelledby="dTit">
+  <form id="form">
+    <h2 id="dTit"></h2>
+    <label for="nome">Nome e cognome</label>
+    <input id="nome" autocomplete="name" maxlength="60" required>
+    <p id="dErr" class="err" role="alert"></p>
+    <div class="az"><button type="button" class="sec" data-chiudi>Annulla</button><button class="pri" id="conferma">Prenota</button></div>
+  </form>
+</dialog>
+<dialog id="dDis" aria-labelledby="ddTit">
+  <h2 id="ddTit">Vuoi disdire?</h2>
+  <p>Il posto torna libero e può prenderlo qualcun altro.</p>
+  <p id="ddErr" class="err" role="alert"></p>
+  <div class="az"><button class="sec" data-chiudi>Tienila</button><button class="pri" id="siDisdici">Disdici</button></div>
+</dialog>
+
+<script>
+// Incolla tra le virgolette l'indirizzo dell'app web di Google (finisce con /exec)
+const INDIRIZZO = "INCOLLA_QUI";
+
+const $ = id => document.getElementById(id);
+let id, dati = null, scelto = null, occupato = false;
+try { id = localStorage.getItem("prenota-id"); } catch {}
+if (!id) {
+  id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+  try { localStorage.setItem("prenota-id", id); } catch {}
+}
+
+const fine = h => { const [o, m] = h.split(":").map(Number), t = o * 60 + m + 30; return [t / 60 | 0, t % 60].map(x => String(x).padStart(2, "0")).join(":"); };
+const minuti = h => h.slice(0, 2) * 60 + +h.slice(3);
+const descrivi = slot => { const [g, h] = slot.split(" "), d = dati.giorni.find(x => x.data === g); return `${d.nome} ${d.testo}, ${h}–${fine(h)}`; };
+
+async function chiedi(corpo) {
+  // Testo semplice: così il browser non fa la richiesta preliminare, che Google non accetta
+  const r = await fetch(INDIRIZZO, { method: "POST", body: JSON.stringify({ id, ...corpo }), signal: AbortSignal.timeout(30000) });
+  const d = await r.json();
+  if (d.giorni) { dati = d; $("stato").textContent = ""; disegna(); }
+  return d;
+}
+
+function crea() {
+  for (const g of dati.giorni) { const x = document.createElement("div"); x.className = "g"; x.innerHTML = "<h2></h2><span></span>"; x.firstChild.textContent = g.nome; x.lastChild.textContent = g.testo; $("cal").append(x); }
+  dati.orari.forEach((h, i) => {
+    const prima = i && fine(dati.orari[i - 1]);
+    if (prima && minuti(h) > minuti(prima)) { const p = document.createElement("p"); p.className = "pausa"; p.textContent = `Pausa dalle ${prima} alle ${h}`; $("cal").append(p); }
+    for (const g of dati.giorni) {
+      const b = document.createElement("button"); b.innerHTML = "<b></b><span></span>"; b.firstChild.textContent = h;
+      b.dataset.slot = `${g.data} ${h}`; b.onclick = () => apri(b.dataset.slot); $("cal").append(b);
+    }
+  });
+}
+function disegna() {
+  if (!$("cal").children.length) crea();
+  for (const b of $("cal").querySelectorAll("button")) {
+    const s = b.dataset.slot, liberi = dati.posti - (dati.presi[s] || 0), mio = dati.mio === s;
+    const via = Date.now() >= Date.parse(s.replace(" ", "T") + ":00+01:00");
+    b.className = "s" + (mio ? " mio" : via || liberi < 1 ? " no" : liberi < dati.posti ? " uno" : "");
+    b.disabled = !!dati.mio || via || liberi < 1;
+    b.lastChild.textContent = mio ? "il tuo" : via ? "passato" : liberi < 1 ? "al completo" : liberi === 1 ? "1 posto" : liberi + " posti";
+    b.setAttribute("aria-label", descrivi(s) + ", " + b.lastChild.textContent);
+  }
+  $("mia").hidden = !dati.mio;
+  if (dati.mio) $("miaTesto").textContent = descrivi(dati.mio);
+}
+function apri(s) { scelto = s; $("dTit").textContent = descrivi(s); $("dErr").textContent = ""; $("dPren").showModal(); }
+document.querySelectorAll("[data-chiudi]").forEach(b => b.onclick = () => b.closest("dialog").close());
+
+async function invia(corpo, bottone, err, finestra, riuscito) {
+  if (occupato) return;
+  const testo = bottone.textContent;
+  occupato = bottone.disabled = true; bottone.textContent = "Un attimo…"; err.textContent = "";
+  try {
+    const d = await chiedi(corpo);
+    if (d.errore) err.textContent = d.errore; else { finestra.close(); scrollTo({ top: 0, behavior: "smooth" }); }
+  } catch (e) {
+    console.error(e);
+    // La risposta può perdersi dopo il salvataggio: si controlla com'è andata davvero
+    try { await chiedi({ azione: "stato" }); } catch {}
+    if (dati && riuscito()) finestra.close(); else err.textContent = "Non è andata a buon fine. Controlla la connessione e riprova.";
+  }
+  occupato = bottone.disabled = false; bottone.textContent = testo;
+}
+$("form").onsubmit = e => { e.preventDefault(); invia({ azione: "prenota", slot: scelto, nome: $("nome").value }, $("conferma"), $("dErr"), $("dPren"), () => dati.mio === scelto); };
+$("disdici").onclick = () => { $("ddErr").textContent = ""; $("dDis").showModal(); };
+$("siDisdici").onclick = () => invia({ azione: "disdici" }, $("siDisdici"), $("ddErr"), $("dDis"), () => !dati.mio);
+
+const aggiorna = () => occupato || document.hidden ? null : chiedi({ azione: "stato" })
+  .then(d => { if (d.errore && !dati) $("stato").textContent = d.errore; })
+  .catch(e => { console.error(e); if (!dati) $("stato").textContent = "Non riesco a caricare gli orari. Riprovo tra poco."; });
+if (INDIRIZZO === "INCOLLA_QUI") $("stato").textContent = "Manca l'indirizzo dell'app web di Google in index.html.";
+else { aggiorna(); setInterval(aggiorna, 20000); document.addEventListener("visibilitychange", aggiorna); }
+</script>
+</body>
+</html>
